@@ -50,7 +50,7 @@ function App() {
           exact
           path="/detect"
           element={
-            <Layout>
+            <Layout notifyMsg={notifyMsg}>
               <Detect />
             </Layout>
           }
@@ -60,7 +60,7 @@ function App() {
           exact
           path="/dashboard"
           element={
-            <Layout>
+            <Layout notifyMsg={notifyMsg}>
               <Dashboard/>
             </Layout>
           }

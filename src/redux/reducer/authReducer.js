@@ -17,10 +17,10 @@ export const authReducer = (state = initialState, action)=>{
     switch(type){
 
         case LOGIN_REQ:
-            return {...state,loading:true}
+            return {...state, loading:true, error:null}
         
         case LOGIN_SUCCESS:
-            return {...state, accessToken:payload, loading:false}
+            return {...state, accessToken:payload, loading:false, error:null}
 
         case LOGIN_FAIL:
             return {...state, accessToken:null, loading: false, error: payload}

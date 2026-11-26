@@ -11,24 +11,27 @@ const Navbar = ({ notifyMsg }) => {
 
   const user = useSelector((state) => state.auth?.user);
 
-  const { accessToken } = useSelector((state) => state.auth);
-
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { accessToken, error, loading } = useSelector((state) => state.auth);
 
   const dispatch = useDispatch();
 
   useEffect(() => {
-    if (isLoggedIn && user) {
+    if (accessToken && user) {
       notifyMsg(
         "success",
         `Welcome! ${user?.name}, You Logged in Successfully`
       );
     }
-  }, [isLoggedIn, user, notifyMsg]);
+  }, [accessToken, user, notifyMsg]);
+
+  useEffect(() => {
+    if (error) {
+      notifyMsg("error", error);
+    }
+  }, [error, notifyMsg]);
 
   const handleLogin = () => {
     dispatch(login());
-    setIsLoggedIn(true);
   };
 
   const handleLogout = () => {
@@ -74,8 +77,8 @@ const Navbar = ({ notifyMsg }) => {
               </button>
             </>
           ) : (
-            <button type="button" onClick={handleLogin}>
-              Login
+            <button type="button" onClick={handleLogin} disabled={loading}>
+              {loading ? "Logging in..." : "Login"}
             </button>
           )}
         </div>
@@ -118,8 +121,8 @@ const Navbar = ({ notifyMsg }) => {
                   </button>
                 </>
               ) : (
-                <button type="button" onClick={handleLogin}>
-                  Login
+                <button type="button" onClick={handleLogin} disabled={loading}>
+                  {loading ? "Logging in..." : "Login"}
                 </button>
               )}
             </div>

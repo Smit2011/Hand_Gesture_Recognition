@@ -16,16 +16,22 @@ export const login = () => async (dispatch) => {
       type: LOGIN_REQ,
     });
 
+    if (!auth) {
+      throw new Error(
+        "Firebase is not configured. Add the Firebase values to .env.local and restart the app."
+      );
+    }
+
     const provider = new firebase.auth.GoogleAuthProvider();
     
     const res = await auth.signInWithPopup(provider);
 
-    const accessToken = res.credential.accessToken;
+    const accessToken = res.credential?.accessToken;
 
     const profile = {
-      name: res.additionalUserInfo.profile.name,
-      photoURL: res.additionalUserInfo.profile.picture,
-      userId: res.additionalUserInfo.profile.id,
+      name: res.additionalUserInfo?.profile?.name || res.user.displayName,
+      photoURL: res.additionalUserInfo?.profile?.picture || res.user.photoURL,
+      userId: res.additionalUserInfo?.profile?.id || res.user.uid,
     };
     
 

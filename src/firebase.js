@@ -7,14 +7,23 @@ const firebaseConfig = {
   authDomain: "sign-language-ai.firebaseapp.com",
   projectId: "sign-language-ai",
   storageBucket: "sign-language-ai.appspot.com",
-  messagingSenderId: process.env.REACT_APP_FIREBASE_MESSAGE_ID,
+  messagingSenderId:
+    process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID ||
+    process.env.REACT_APP_FIREBASE_MESSAGE_ID,
   appId: process.env.REACT_APP_FIREBASE_APP_ID,
 };
 
-firebase.initializeApp(firebaseConfig);
+const hasFirebaseConfig = Boolean(
+  firebaseConfig.apiKey &&
+    firebaseConfig.messagingSenderId &&
+    firebaseConfig.appId
+);
 
-const auth = firebase.auth();
-const db = firebase.firestore();
+if (hasFirebaseConfig && !firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const auth = hasFirebaseConfig ? firebase.auth() : null;
+const db = hasFirebaseConfig ? firebase.firestore() : null;
 
 export { firebase, auth, db};
-

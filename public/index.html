@@ -23,14 +23,18 @@
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
-          navigator.serviceWorker
-            .register("./serviceWorker.js")
-            .then((reg) => {
-              // console.log("Worker Registered");
-            })
-            .catch((err) => {
-              // console.log("Error in service worker registration.");
+          const isLocalDevelopment = ["localhost", "127.0.0.1"].includes(
+            window.location.hostname
+          );
+
+          if (isLocalDevelopment) {
+            navigator.serviceWorker.getRegistrations().then((registrations) => {
+              registrations.forEach((registration) => registration.unregister());
             });
+            return;
+          }
+
+          navigator.serviceWorker.register("./serviceWorker.js");
         });
       }
     </script>

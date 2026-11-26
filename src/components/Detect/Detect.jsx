@@ -26,6 +26,8 @@ const Detect = () => {
   const [webcamRunning, setWebcamRunning] = useState(false);
   const [gestureOutput, setGestureOutput] = useState("");
   const [gestureRecognizer, setGestureRecognizer] = useState(null);
+  const [recognizerError, setRecognizerError] = useState("");
+  const [isRecognizerLoading, setIsRecognizerLoading] = useState(true);
   const [runningMode, setRunningMode] = useState("IMAGE");
   const [progress, setProgress] = useState(0);
 
@@ -39,19 +41,7 @@ const Detect = () => {
 
   const dispatch = useDispatch();
 
-  const [currentImage, setCurrentImage] = useState(null);
-
-  useEffect(() => {
-    let intervalId;
-    if (webcamRunning) {
-      intervalId = setInterval(() => {
-        const randomIndex = Math.floor(Math.random() * SignImageData.length);
-        const randomImage = SignImageData[randomIndex];
-        setCurrentImage(randomImage);
-      }, 5000);
-    }
-    return () => clearInterval(intervalId);
-  }, [webcamRunning]);
+  const [currentImage, setCurrentImage] = useState(SignImageData[0]);
 
   if (
     process.env.NODE_ENV === "development" ||
@@ -130,14 +120,12 @@ const Detect = () => {
 
   const enableCam = useCallback(() => {
     if (!gestureRecognizer) {
-      alert("Please wait for gestureRecognizer to load");
       return;
     }
 
     if (webcamRunning === true) {
       setWebcamRunning(false);
       cancelAnimationFrame(requestRef.current);
-      setCurrentImage(null);
 
       const endTime = new Date();
 
@@ -162,7 +150,9 @@ const Detect = () => {
         }
       }
 
-      resultArray.push(current);
+      if (current) {
+        resultArray.push(current);
+      }
 
       //calculate count for each repeated sign
       const countMap = new Map();
@@ -181,16 +171,18 @@ const Detect = () => {
         .map(([sign, count]) => ({ SignDetected: sign, count }));
 
       // object to send to action creator
-      const data = {
-        signsPerformed: outputArray,
-        id: uuidv4(),
-        username: user?.name,
-        userId: user?.userId,
-        createdAt: String(endTime),
-        secondsSpent: Number(timeElapsed),
-      };
+      if (outputArray.length > 0) {
+        const data = {
+          signsPerformed: outputArray,
+          id: uuidv4(),
+          username: user?.name,
+          userId: user?.userId,
+          createdAt: String(endTime),
+          secondsSpent: Number(timeElapsed),
+        };
 
-      dispatch(addSignData(data));
+        dispatch(addSignData(data));
+      }
       setDetectedData([]);
     } else {
       setWebcamRunning(true);
@@ -209,21 +201,26 @@ const Detect = () => {
 
   useEffect(() => {
     async function loadGestureRecognizer() {
-      const vision = await FilesetResolver.forVisionTasks(
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
-      );
-      const recognizer = await GestureRecognizer.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath:
-            process.env.REACT_APP_FIREBASE_STORAGE_TRAINED_MODEL_25_04_2023,
-        },
-        numHands: 2,
-        runningMode: runningMode,
-      });
-      setGestureRecognizer(recognizer);
+      try {
+        const vision = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
+        );
+        const recognizer = await GestureRecognizer.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: "/sign_language_recognizer_25-04-2023.task",
+          },
+          numHands: 2,
+          runningMode: "IMAGE",
+        });
+        setGestureRecognizer(recognizer);
+      } catch (error) {
+        setRecognizerError("The gesture recognizer could not be loaded.");
+      } finally {
+        setIsRecognizerLoading(false);
+      }
     }
     loadGestureRecognizer();
-  }, [runningMode]);
+  }, []);
 
   return (
     <>
@@ -241,9 +238,11 @@ const Detect = () => {
               <canvas ref={canvasRef} className="signlang_canvas" />
 
               <div className="signlang_data-container">
-                <button onClick={enableCam}>
+                <button onClick={enableCam} disabled={isRecognizerLoading}>
                   {webcamRunning ? "Stop" : "Start"}
                 </button>
+
+                {recognizerError && <p>{recognizerError}</p>}
 
                 <div className="signlang_data">
                   <p className="gesture_output">{gestureOutput}</p>
@@ -254,16 +253,42 @@ const Detect = () => {
             </div>
 
             <div className="signlang_imagelist-container">
-              <h2 className="gradient__text">Image</h2>
+              <h2 className="gradient__text">Choose a sign</h2>
 
               <div className="signlang_image-div">
-                {currentImage ? (
-                  <img src={currentImage.url} alt={`img ${currentImage.id}`} />
-                ) : (
-                  <h3 className="gradient__text">
-                    Click on the Start Button <br /> to practice with Images
-                  </h3>
-                )}
+                <div className="signlang_selected-image">
+                  <img src={currentImage.url} alt={`${currentImage.name} sign`} />
+                  <h3 className="gradient__text">{currentImage.name}</h3>
+                </div>
+
+                <label className="signlang_sign-select-label" htmlFor="sign-select">
+                  Select a sign to learn
+                </label>
+                <select
+                  id="sign-select"
+                  className="signlang_sign-select"
+                  value={currentImage.name}
+                  onChange={(event) =>
+                    setCurrentImage(
+                      SignImageData.find((sign) => sign.name === event.target.value)
+                    )
+                  }
+                >
+                  <optgroup label="Alphabets">
+                    {SignImageData.slice(0, 25).map((sign) => (
+                      <option value={sign.name} key={sign.name}>
+                        {sign.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Words">
+                    {SignImageData.slice(25).map((sign) => (
+                      <option value={sign.name} key={sign.name}>
+                        {sign.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
               </div>
             </div>
           </>
