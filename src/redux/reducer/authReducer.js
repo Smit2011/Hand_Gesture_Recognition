@@ -1,7 +1,18 @@
-import { LOAD_PROF, LOGIN_FAIL, LOGIN_REQ, LOGIN_SUCCESS, LOGOUT } from '../action-types';
+import { GUEST_ENTER, GUEST_EXIT, GUEST_KEY, LOAD_PROF, LOGIN_FAIL, LOGIN_REQ, LOGIN_SUCCESS, LOGOUT } from '../action-types';
 import Cookies from 'js-cookie';
 
+const readGuest = () => {
+    try {
+        return sessionStorage.getItem(GUEST_KEY) === '1'
+    } catch {
+        return false
+    }
+}
+
 const initialState = {
+    // Guest mode: use Detect without logging in (nothing is saved to Firebase).
+    isGuest: readGuest(),
+
     accessToken: Cookies.get('sign-language-ai-access-token') ? Cookies.get('sign-language-ai-access-token') : null,
 
     user: Cookies.get('sign-language-ai-user') ? JSON.parse(Cookies.get('sign-language-ai-user')) : null,
@@ -20,7 +31,13 @@ export const authReducer = (state = initialState, action)=>{
             return {...state, loading:true, error:null}
         
         case LOGIN_SUCCESS:
-            return {...state, accessToken:payload, loading:false, error:null}
+            return {...state, accessToken:payload, loading:false, error:null, isGuest:false}
+
+        case GUEST_ENTER:
+            return {...state, isGuest:true}
+
+        case GUEST_EXIT:
+            return {...state, isGuest:false}
 
         case LOGIN_FAIL:
             return {...state, accessToken:null, loading: false, error: payload}

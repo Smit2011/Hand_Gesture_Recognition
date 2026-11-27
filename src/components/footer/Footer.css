@@ -1,51 +1,54 @@
-.signlang__footer{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: var(--color-footer);
-    justify-content: space-between;
+.signlang__footer {
+  margin-top: 2rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elevated);
 }
 
-.signlang__footer-logo{
-   flex: 1;
-   justify-content: flex-start;
-   align-items: center;
+.signlang__footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 2.5rem;
+  padding-top: 3.5rem;
+  padding-bottom: 2.5rem;
 }
 
-.signlang__footer-logo img{
-  width: 250px;
-  height: 110px;
+.signlang__footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+.signlang__footer-brand img { width: 36px; height: 36px; object-fit: contain; }
+
+.signlang__footer-logo p { color: var(--text-muted); max-width: 360px; font-size: 0.95rem; }
+
+.signlang__footer-links { display: flex; flex-direction: column; gap: 0.55rem; }
+.signlang__footer-links h4 {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+  margin-bottom: 0.3rem;
+}
+.signlang__footer-links a { color: var(--text-muted); font-size: 0.95rem; width: fit-content; transition: color 0.15s; }
+.signlang__footer-links a:hover { color: var(--primary); }
+
+.signlang__footer-copyright {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 1.25rem;
+  padding-bottom: 1.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-subtle);
+  font-size: 0.85rem;
 }
 
-.signlang__footer-copyright h3{
-  color: #fff;
-  font-family: var(--font-family);
-}
-
-.signlang__footer-copyright h3 span{
-    color: var(--color-subtext);
-}
- 
-
-@media screen and (max-width: 700px) {
-    .signlang__footer{
-      flex-direction: column;
-      padding: 1.5rem 0;
-    }
-}
-
-
-@media screen and (max-width: 550px) {
-    html,body{
-        overflow-x: hidden;
-    }
-    
-    .signlang__footer-logo img{
-        width: 200px;
-        height: 90px;
-    }
-      
-    .signlang__footer-copyright h3{
-        font-size: 15px;
-    }
+@media (max-width: 700px) {
+  .signlang__footer-grid { grid-template-columns: 1fr 1fr; }
+  .signlang__footer-logo { grid-column: 1 / -1; }
 }

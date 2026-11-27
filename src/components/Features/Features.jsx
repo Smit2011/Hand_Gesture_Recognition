@@ -1,24 +1,28 @@
-import React from 'react'
-import "./Features.css"
-import { featuresData } from '../../data/FeaturesData'
-import Feature from './feature/Feature'
+import React from "react";
+import "./Features.css";
+import { featuresData } from "../../data/FeaturesData";
+import Feature from "./feature/Feature";
 
 const Features = () => {
-    return (
-        <div className='signlang_features section__padding'>
-            <div className="signlang_feature-heading">
-                <h1 className="gradient__text">Revolutionizing Sign Language Communication with Cutting-Edge Technology</h1>
-                <p>Explore the Features</p>
-            </div>
-
-             <div className="singlang_features-container">
-                {featuresData.map((data,i)=> (
-                    <Feature title={data.title} text={data.text} key={i*124569}/>
-                ))}
-             </div>
-
+  return (
+    <section className="signlang_features section" id="features">
+      <div className="container">
+        <div className="section-head section-head--center">
+          <span className="eyebrow">Features</span>
+          <h2>
+            Everything you need to <span className="gradient__text">communicate in sign</span>
+          </h2>
+          <p>Recognition, conversation, search and learning — in one simple web app.</p>
         </div>
-    )
-}
 
-export default Features
+        <div className="signlang_features-grid">
+          {featuresData.map((data) => (
+            <Feature title={data.title} text={data.text} icon={data.icon} key={data.title} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Features;

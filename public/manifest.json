@@ -1,6 +1,6 @@
 {
-  "short_name": "Sign Language Recognition AI",
-  "name": "Sign Language Recognition AI App",
+  "short_name": "SignAssist",
+  "name": "SignAssist — Sign Language Assistant",
   "icons": [
     {
       "src": "favicon.ico",
@@ -20,6 +20,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#070b14",
+  "background_color": "#070b14"
 }

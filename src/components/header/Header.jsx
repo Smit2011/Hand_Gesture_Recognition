@@ -1,23 +1,57 @@
-import React from 'react'
-import "./Header.css"
+import React from "react";
+import "./Header.css";
+import { Link } from "react-router-dom";
+import { RiArrowRightLine } from "react-icons/ri";
 import SignHand from "../../assests/SignHand.png";
+
+const STATS = [
+  { value: "41", label: "signs recognised" },
+  { value: "100%", label: "runs in your browser" },
+  { value: "0", label: "sign-ups needed" },
+];
 
 const Header = () => {
   return (
-    <div className="signlang__header section__padding gradient__bg" id="home">
+    <section className="signlang__header" id="home">
+      <div className="container signlang__header-grid">
+        <div className="signlang__header-content fade-up">
+          <span className="eyebrow">● Real-time ASL recognition</span>
+          <h1>
+            Talk, learn and search <span className="gradient__text">using sign language.</span>
+          </h1>
+          <p>
+            SignAssist recognises sign language letters and common words straight from your webcam, turns
+            them into sentences, and helps you communicate — with a built-in assistant, search and
+            text-to-sign for the people around you.
+          </p>
 
-    <div className="signlang__header-content">
-      <h1 className="gradient__text">Increase your Cognitive Brain Power with SLR.</h1>
-      <p>
-      It has been proven in studies that learning sign language keeps you on your feet as you age and also increase your thinking power.Also learning sign language will help you communicate with 72  Million Speakers worldwide. So Test out our tool, Learn and Practice Sign Language and Have Fun
-      </p>
+          <div className="signlang__header-actions">
+            <Link to="/assistant" className="btn btn--primary btn--lg">
+              Open Assistant <RiArrowRightLine />
+            </Link>
+            <Link to="/detect" className="btn btn--lg">
+              Start learning
+            </Link>
+          </div>
 
-    </div>
-    <div className="signlang__header-image">
-      <img src={SignHand} alt='SIGN-HAND'/>
-    </div>
-  </div>
-  )
-}
+          <dl className="signlang__header-stats">
+            {STATS.map((s) => (
+              <div key={s.label}>
+                <dt>{s.value}</dt>
+                <dd>{s.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
 
-export default Header
+        <div className="signlang__header-image fade-up">
+          <div className="signlang__header-frame">
+            <img src={SignHand} alt="Hand making a sign" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Header;

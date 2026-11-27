@@ -4,6 +4,11 @@ export const LOGIN_FAIL="LOGIN_FAIL";
 export const LOGOUT = "LOGOUT";
 export const LOAD_PROF = "LOAD_PROF";
 
+export const GUEST_ENTER = "GUEST_ENTER";
+export const GUEST_EXIT = "GUEST_EXIT";
+// sessionStorage key for guest mode (lasts until the tab is closed)
+export const GUEST_KEY = "sign-language-ai-guest";
+
 export const ADD_SIGN_DATA_REQ="ADD_SIGN_DATA_REQ";
 export const ADD_SIGN_DATA_SUCCESS="ADD_SIGN_DATA_SUCCESS";
 export const ADD_SIGN_DATA_FAIL="ADD_SIGN_DATA_FAIL";

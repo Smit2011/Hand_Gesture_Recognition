@@ -3,6 +3,9 @@ import { auth } from "../../firebase";
 import Cookies from 'js-cookie';
 
 import {
+  GUEST_ENTER,
+  GUEST_EXIT,
+  GUEST_KEY,
   LOAD_PROF,
   LOGIN_FAIL,
   LOGIN_REQ,
@@ -56,9 +59,28 @@ export const login = () => async (dispatch) => {
 };
 
 
+const setGuestFlag = (on) => {
+    try {
+        if (on) sessionStorage.setItem(GUEST_KEY, '1');
+        else sessionStorage.removeItem(GUEST_KEY);
+    } catch {
+        /* storage blocked — guest mode lasts until refresh */
+    }
+}
+
+export const enterGuest = () => (dispatch) => {
+    setGuestFlag(true);
+    dispatch({ type: GUEST_ENTER });
+}
+
+export const exitGuest = () => (dispatch) => {
+    setGuestFlag(false);
+    dispatch({ type: GUEST_EXIT });
+}
+
 export const logout = () => async dispatch =>{
 
-    await auth.signOut()
+    if (auth) await auth.signOut()
 
     dispatch({
         type: LOGOUT

@@ -15,8 +15,31 @@ import { SignImageData } from "../../data/SignImageData";
 import { useDispatch, useSelector } from "react-redux";
 import { addSignData } from "../../redux/actions/signdataaction";
 import ProgressBar from "./ProgressBar/ProgressBar";
+import { enterGuest } from "../../redux/actions/authaction";
+import { createSignStabilizer } from "../../lib/signStabilizer";
+import { normalizeLabel } from "../../lib/signLabels";
 
 import DisplayImg from "../../assests/displayGif.gif";
+
+const AUTO_NEXT_DELAY_MS = 1200;
+
+/** Tells the learner whether the sign they're showing matches the selected one. */
+const MatchFeedback = ({ matched, detected, target }) => {
+  if (matched) {
+    return <p className="signlang_match signlang_match--ok">✓ Correct! That's "{target}".</p>;
+  }
+  if (!detected || normalizeLabel(detected) === "none") {
+    return <p className="signlang_match">Show the "{target}" sign to the camera</p>;
+  }
+  if (normalizeLabel(detected) === normalizeLabel(target)) {
+    return <p className="signlang_match signlang_match--hold">Good, hold it steady…</p>;
+  }
+  return (
+    <p className="signlang_match signlang_match--miss">
+      Detected "{detected}", not "{target}". Try again.
+    </p>
+  );
+};
 
 let startTime = "";
 
@@ -37,11 +60,39 @@ const Detect = () => {
 
   const user = useSelector((state) => state.auth?.user);
 
-  const { accessToken } = useSelector((state) => state.auth);
+  const { accessToken, isGuest } = useSelector((state) => state.auth);
 
   const dispatch = useDispatch();
 
   const [currentImage, setCurrentImage] = useState(SignImageData[0]);
+
+  // Match check: the selected sign counts as "correct" once held steadily.
+  const [matched, setMatched] = useState(false);
+  const [autoNext, setAutoNext] = useState(true);
+  const matcherRef = useRef(createSignStabilizer({ holdMs: 800, minScore: 0.6 }));
+  const currentImageRef = useRef(currentImage);
+
+  useEffect(() => {
+    currentImageRef.current = currentImage;
+    matcherRef.current.reset();
+    setMatched(false);
+  }, [currentImage]);
+
+  useEffect(() => {
+    if (!matched || !autoNext) return undefined;
+    const timer = setTimeout(() => {
+      const index = SignImageData.findIndex((s) => s.name === currentImageRef.current.name);
+      setCurrentImage(SignImageData[(index + 1) % SignImageData.length]);
+    }, AUTO_NEXT_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [matched, autoNext]);
+
+  const checkMatch = useCallback((label, score) => {
+    const { committed } = matcherRef.current.push(label, score, performance.now());
+    if (committed && normalizeLabel(committed) === normalizeLabel(currentImageRef.current.name)) {
+      setMatched(true);
+    }
+  }, []);
 
   if (
     process.env.NODE_ENV === "development" ||
@@ -55,6 +106,11 @@ const Detect = () => {
       setRunningMode("VIDEO");
       gestureRecognizer.setOptions({ runningMode: "VIDEO" });
     }
+
+    // Skip frames until the camera is actually delivering video
+    // (sending an empty frame makes MediaPipe throw "ROI width and height must be > 0").
+    const video = webcamRef.current?.video;
+    if (!video || video.readyState < 2 || !video.videoWidth) return;
 
     let nowInMs = Date.now();
     const results = gestureRecognizer.recognizeForVideo(
@@ -103,15 +159,17 @@ const Detect = () => {
 
       setGestureOutput(results.gestures[0][0].categoryName);
       setProgress(Math.round(parseFloat(results.gestures[0][0].score) * 100));
+      checkMatch(results.gestures[0][0].categoryName, results.gestures[0][0].score);
     } else {
       setGestureOutput("");
       setProgress("");
+      checkMatch(null, 0);
     }
 
     if (webcamRunning === true) {
       requestRef.current = requestAnimationFrame(predictWebcam);
     }
-  }, [webcamRunning, runningMode, gestureRecognizer, setGestureOutput]);
+  }, [webcamRunning, runningMode, gestureRecognizer, setGestureOutput, checkMatch]);
 
   const animate = useCallback(() => {
     requestRef.current = requestAnimationFrame(animate);
@@ -170,8 +228,8 @@ const Detect = () => {
         .slice(0, 5)
         .map(([sign, count]) => ({ SignDetected: sign, count }));
 
-      // object to send to action creator
-      if (outputArray.length > 0) {
+      // object to send to action creator (guests don't save to Firebase)
+      if (outputArray.length > 0 && accessToken) {
         const data = {
           signsPerformed: outputArray,
           id: uuidv4(),
@@ -194,6 +252,7 @@ const Detect = () => {
     gestureRecognizer,
     animate,
     detectedData,
+    accessToken,
     user?.name,
     user?.userId,
     dispatch,
@@ -224,41 +283,75 @@ const Detect = () => {
 
   return (
     <>
-      <div className="signlang_detection-container">
-        {accessToken ? (
-          <>
-            <div style={{ position: "relative" }}>
-              <Webcam
-                audio={false}
-                ref={webcamRef}
-                // screenshotFormat="image/jpeg"
-                className="signlang_webcam"
-              />
+      <div className="signlang_detect-page container">
+        <header className="signlang_page-head">
+          <span className="eyebrow">Learn</span>
+          <h1>Practice sign language</h1>
+          <p>Pick a sign, copy the reference picture, and get instant feedback from your webcam.</p>
+        </header>
 
-              <canvas ref={canvasRef} className="signlang_canvas" />
+      <div className="signlang_detection-container">
+        {accessToken || isGuest ? (
+          <>
+            <section className="signlang_camera-card" aria-label="Camera">
+              <div className="signlang_camera">
+                <Webcam
+                  audio={false}
+                  ref={webcamRef}
+                  // screenshotFormat="image/jpeg"
+                  className="signlang_webcam"
+                />
+
+                <canvas ref={canvasRef} className="signlang_canvas" />
+
+                <span className={`signlang_live-badge${webcamRunning ? " is-live" : ""}`}>
+                  {webcamRunning ? "● Detecting" : isRecognizerLoading ? "Loading model…" : "Ready"}
+                </span>
+              </div>
 
               <div className="signlang_data-container">
-                <button onClick={enableCam} disabled={isRecognizerLoading}>
+                <button
+                  className={`btn btn--lg ${webcamRunning ? "" : "btn--primary"}`}
+                  onClick={enableCam}
+                  disabled={isRecognizerLoading}
+                >
                   {webcamRunning ? "Stop" : "Start"}
                 </button>
 
-                {recognizerError && <p>{recognizerError}</p>}
+                {recognizerError && <p className="signlang_error">{recognizerError}</p>}
 
                 <div className="signlang_data">
-                  <p className="gesture_output">{gestureOutput}</p>
+                  <div className="signlang_detected">
+                    <span>Detected</span>
+                    <p className="gesture_output">{gestureOutput || "—"}</p>
+                  </div>
 
                   {progress ? <ProgressBar progress={progress} /> : null}
                 </div>
-              </div>
-            </div>
 
-            <div className="signlang_imagelist-container">
-              <h2 className="gradient__text">Choose a sign</h2>
+                {webcamRunning && (
+                  <MatchFeedback
+                    matched={matched}
+                    detected={gestureOutput}
+                    target={currentImage.name}
+                  />
+                )}
+
+                {!accessToken && (
+                  <p className="signlang_guest-note">
+                    Guest mode: your practice isn't saved. Log in to track progress on the Dashboard.
+                  </p>
+                )}
+              </div>
+            </section>
+
+            <aside className="signlang_imagelist-container" aria-label="Reference sign">
+              <h2>Choose a sign</h2>
 
               <div className="signlang_image-div">
                 <div className="signlang_selected-image">
                   <img src={currentImage.url} alt={`${currentImage.name} sign`} />
-                  <h3 className="gradient__text">{currentImage.name}</h3>
+                  <h3>{currentImage.name}</h3>
                 </div>
 
                 <label className="signlang_sign-select-label" htmlFor="sign-select">
@@ -289,20 +382,40 @@ const Detect = () => {
                     ))}
                   </optgroup>
                 </select>
+
+                <label className="signlang_autonext">
+                  <input
+                    type="checkbox"
+                    checked={autoNext}
+                    onChange={(event) => setAutoNext(event.target.checked)}
+                  />
+                  Go to the next sign automatically when correct
+                </label>
               </div>
-            </div>
+            </aside>
           </>
-        ) : 
+        ) :
         (
           <div className="signlang_detection_notLoggedIn">
-
-             <h1 className="gradient__text">Please Login !</h1>
-             <img src={DisplayImg} alt="diplay-img"/>
-             <p>
-              We Save Your Detection Data to show your progress and learning in dashboard, So please Login to Test this Detection Feature.
-             </p>
+             <img src={DisplayImg} alt="Sign language demo"/>
+             <div>
+               <h2>Log in to save your progress</h2>
+               <p>
+                 We save your practice sessions so you can track your learning on the Dashboard.
+                 Log in with the button at the top, or try it right away as a guest.
+               </p>
+               <button
+                 type="button"
+                 className="btn btn--primary btn--lg signlang_guest-btn"
+                 onClick={() => dispatch(enterGuest())}
+               >
+                 Continue as Guest
+               </button>
+               <small>Guest practice works fully but isn't saved.</small>
+             </div>
           </div>
         )}
+      </div>
       </div>
     </>
   );

@@ -1,17 +1,16 @@
 import React from "react";
 import "./Feature.css";
 
-const Feature = ({ title, text }) => {
+/** Card with an optional icon or step number. Used by the home page sections. */
+const Feature = ({ title, text, icon: Icon, step }) => {
   return (
-    <div className="signlang__features-container__feature">
-      <div className="signlang__features-container__feature-title">
-        <div />
-        <h1>{title}</h1>
+    <article className="signlang__feature">
+      <div className="signlang__feature-badge" aria-hidden="true">
+        {Icon ? <Icon /> : step ? String(step).padStart(2, "0") : null}
       </div>
-      <div className="signlang__features-container_feature-text">
-        <p>{text}</p>
-      </div>
-    </div>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </article>
   );
 };
 

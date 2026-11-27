@@ -1,59 +1,27 @@
-.signlang_cta{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 2rem;
-    margin: 4rem;
-    border-radius: 1rem;
-    background: var(--gradient-bar);
+.signlang_cta {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  padding: 3rem;
+  border-radius: 24px;
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  background:
+    radial-gradient(600px 240px at 0% 0%, rgba(34, 211, 238, 0.22), transparent 70%),
+    radial-gradient(600px 240px at 100% 100%, rgba(129, 140, 248, 0.25), transparent 70%),
+    var(--surface);
+  box-shadow: var(--shadow);
 }
 
-.signlang_cta-content h3{
-    font-family: var(--font-family);
-    font-size: 24px;
-    line-height: 45px;
-    font-weight: 800;
-}
+.signlang_cta-content h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); margin-bottom: 0.5rem; }
+.signlang_cta-content p { color: var(--text-muted); font-size: 1.05rem; }
 
-.signlang_cta-button button {
-    background: #000;
-    color: #fff;
-    font-family: var(--font-family);
-    font-weight: 700;
-    font-size: 18px;
-    line-height: 30px;
-    padding: 0.5rem 1rem;
-    border-radius: 2rem;
+.signlang_cta-button { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 
-    border: none;
-    outline: none;
-    cursor: pointer;
-    min-width: 150px;
-}
-
-
-@media screen and (max-width: 700px) {
-    .signlang_cta {
-        flex-direction: column;
-    }
-
-    .signlang_cta-button {
-        margin: 2rem 0 0;
-    }
-}
-
-@media screen and (max-width: 550px) {
-    .signlang_cta {
-        margin: 4rem 2rem;
-    }
-
-    .signlang_cta-content h3 {
-        font-size: 20px;
-        line-height: 30px;
-    }
-
-    .signlang_cta-button button {
-        font-size: 14px;
-        line-height: 28px;
-    }
+@media (max-width: 600px) {
+  .signlang_cta { padding: 2rem 1.5rem; }
+  .signlang_cta-button, .signlang_cta-button .btn { width: 100%; }
 }

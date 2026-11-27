@@ -46,7 +46,8 @@ const ChartComp = ({ signDataList }) => {
     datasets: [
       {
         data: secondsSpent,
-        backgroundColor: "#f07458",
+        backgroundColor: "#22d3ee",
+        borderRadius: 6,
         barThickness: 20,
       },
     ],
@@ -58,19 +59,19 @@ const ChartComp = ({ signDataList }) => {
     scales: {
       x: {
         ticks: {
-          color: "#fff",
+          color: "#94a3b8",
         },
         grid: {
-          color: "#81AFDD",
+          color: "rgba(148, 163, 184, 0.12)",
         },
       },
       y: {
         beginAtZero: true,
         ticks: {
-          color: "#fff",
+          color: "#94a3b8",
         },
         grid: {
-          color: "#81AFDD",
+          color: "rgba(148, 163, 184, 0.12)",
         },
       },
     },

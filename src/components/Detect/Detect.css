@@ -1,246 +1,165 @@
+/* Learn (Detect) page */
+.signlang_detect-page { padding-top: 2.5rem; padding-bottom: 3rem; }
+
+
 .signlang_detection-container {
-  display: flex;
-  justify-content: space-evenly;
-  align-items: center;
-  font-family: var(--font-family);
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 1.5rem;
+  align-items: start;
 }
 
-.signlang_webcam {
-  width: 600px;
-  height: 500px;
-  z-index: 999;
+/* --- Camera card --- */
+.signlang_camera-card,
+.signlang_imagelist-container,
+.signlang_detection_notLoggedIn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent), var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
 }
 
-.signlang_canvas {
+.signlang_camera-card { padding: 1rem; }
+
+.signlang_camera {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #000;
+  min-height: 240px;
+}
+.signlang_webcam { display: block; width: 100% !important; height: auto !important; }
+.signlang_canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.signlang_live-badge {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 600px;
-  height: 500px;
-  z-index: 999;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(7, 11, 20, 0.75);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(6px);
 }
+.signlang_live-badge.is-live { color: var(--success); border-color: rgba(52, 211, 153, 0.4); }
 
 .signlang_data-container {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.1rem 0.25rem 0.25rem;
+}
+.signlang_data-container > .btn { width: 100%; }
+
+.signlang_error { color: var(--danger); font-size: 0.9rem; }
+
+.signlang_data {
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  flex-direction: column;
-  text-align: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
 }
-
-.signlang_data-container button {
-  width: 100px;
-  height: 30px;
-  font-size: 20px;
-  font-weight: 500;
-  border: none;
-  outline: none;
-  background-color: var(--color-subtext);
-  color: #fff;
-  font-family: var(--font-family);
-  border-radius: 8px;
-}
-
-.signlang_data-container button:disabled {
-  cursor: wait;
-  opacity: 0.6;
-}
-
-.signlang_data-container .signlang_data {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  padding: 0 1rem;
-}
-
-.signlang_data-container p {
-  font-size: 20px;
-  margin: 1rem;
-  width: 20%;
-  display: flex;
-  justify-content: flex-start;
-}
-
+.signlang_detected span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-subtle); }
 .gesture_output {
-  color: var(--color-subtext);
-  width: 100%;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  min-width: 3ch;
+  color: var(--text);
 }
 
-.signlang_imagelist-container h2 {
-  font-size: 25px;
-  text-transform: uppercase;
+/* --- Match feedback --- */
+.signlang_match {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  font-weight: 600;
   text-align: center;
-  letter-spacing: 5px;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+.signlang_match--ok { background: var(--success-soft); color: var(--success); border-color: rgba(52, 211, 153, 0.35); }
+.signlang_match--hold { background: var(--warning-soft); color: var(--warning); border-color: rgba(251, 191, 36, 0.35); }
+.signlang_match--miss { background: var(--danger-soft); color: var(--danger); border-color: rgba(251, 113, 133, 0.35); }
+
+.signlang_guest-note {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-align: center;
 }
 
-.signlang_image-div {
-  width: 100%;
-  max-width: 650px;
-  height: 550px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 1rem;
+/* --- Reference sign card --- */
+.signlang_imagelist-container {
+  padding: 1.25rem;
+  position: sticky;
+  top: calc(var(--nav-height) + 1rem);
 }
+.signlang_imagelist-container h2 { font-size: 1.15rem; margin-bottom: 1rem; }
+
+.signlang_image-div { display: grid; gap: 0.75rem; }
 
 .signlang_selected-image {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border);
 }
-
-.signlang_selected-image img {
-  display: block;
-  width: 100%;
-  max-width: 600px;
-  height: auto;
-  max-height: 380px;
-  object-fit: contain;
-}
-
+.signlang_selected-image img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .signlang_selected-image h3 {
-  margin: 0.75rem 0 1rem;
+  padding: 0.6rem;
+  text-align: center;
+  font-size: 1.4rem;
+  color: #070b14;
+  background: #fff;
 }
 
-.signlang_sign-select-label {
-  width: 100%;
-  max-width: 500px;
-  margin-bottom: 0.5rem;
-  color: #fff;
-  font-size: 1rem;
-  text-align: left;
-}
+.signlang_sign-select-label { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem; }
 
 .signlang_sign-select {
   width: 100%;
-  max-width: 500px;
-  min-height: 42px;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-subtext);
-  border-radius: 8px;
-  background: #071321;
-  color: #fff;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
   cursor: pointer;
-  font-family: var(--font-family);
-  font-size: 1rem;
 }
+.signlang_sign-select:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.signlang_sign-select option, .signlang_sign-select optgroup { background: var(--surface); color: var(--text); }
 
-.signlang_sign-select:focus {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-
-.signlang_sign-select option,
-.signlang_sign-select optgroup {
-  background: #071321;
-  color: #fff;
-}
-
-.signlang_detection_notLoggedIn {
+.signlang_autonext {
   display: flex;
-  justify-content: center;
   align-items: center;
-  flex-direction: column;
-  margin: 2rem;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  cursor: pointer;
 }
+.signlang_autonext input { accent-color: var(--primary); width: 16px; height: 16px; }
 
-.signlang_detection_notLoggedIn h1 {
-  letter-spacing: 5px;
-  font-weight: 800;
+/* --- Not logged in --- */
+.signlang_detection_notLoggedIn {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 2.5rem;
+  padding: 2.5rem;
 }
+.signlang_detection_notLoggedIn img { width: 100%; border-radius: var(--radius); }
+.signlang_detection_notLoggedIn h2 { font-size: 1.75rem; margin-bottom: 0.75rem; }
+.signlang_detection_notLoggedIn p { color: var(--text-muted); margin-bottom: 1.5rem; }
+.signlang_detection_notLoggedIn small { display: block; margin-top: 0.75rem; color: var(--text-subtle); }
 
-.signlang_detection_notLoggedIn p {
-  color: #fff;
-  font-size: 1rem;
-  text-align: center;
-  width: 60%;
-  letter-spacing: 2px;
-  font-weight: bold;
-}
-
-.signlang_detection_notLoggedIn img {
-  width: 600px;
-  height: 400px;
-  object-fit: contain;
-  margin: 1rem 0;
-  border-radius: 8px;
-}
-
-@media screen and (max-width: 1080px) {
-  .signlang_webcam {
-    width: 550px;
-    height: 500px;
-  }
-
-  .signlang_canvas {
-    width: 550px;
-    height: 500px;
-  }
-
-  .signlang_image-div {
-    width: 100%;
-    height: 400px;
-  }
-
-  .signlang_selected-image img {
-    max-height: 280px;
-  }
-}
-
-@media screen and (max-width: 990px) {
-  .signlang_detection-container {
-    flex-direction: column;
-  }
-
-  .signlang_detection_notLoggedIn img {
-    width: 500px;
-    height: 300px;
-  }
-}
-
-@media screen and (max-width: 550px) {
-  .signlang_webcam {
-    width: 100%;
-    height: fit-content;
-  }
-
-  .signlang_canvas {
-    width: 100%;
-    height: fit-content;
-  }
-
-  .signlang_image-div {
-    width: 100%;
-    height: 300px;
-  }
-
-  .signlang_selected-image img {
-    max-height: 200px;
-  }
-
-  .signlang_imagelist-container h3 {
-    text-align: center;
-  }
-
-  .signlang_data-container .signlang_data {
-    padding: 0 0.5rem;
-  }
-
-  .signlang_data-container p {
-    font-size: 18px;
-    width: 30%;
-  }
-
-  .signlang_detection_notLoggedIn img {
-    width: 300px;
-    height: 300px;
-    margin: 0;
-  }
-
-  .signlang_detection_notLoggedIn p {
-    font-size: 0.8rem;
-    width: 100%;
-  }
+@media (max-width: 900px) {
+  .signlang_detection-container { grid-template-columns: 1fr; }
+  .signlang_imagelist-container { position: static; }
+  .signlang_detection_notLoggedIn { grid-template-columns: 1fr; padding: 1.5rem; text-align: center; }
+  .signlang_detection_notLoggedIn img { max-width: 360px; margin: 0 auto; }
 }

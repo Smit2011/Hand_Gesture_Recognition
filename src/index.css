@@ -1,14 +1,62 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 
+/* ==========================================================================
+   Design tokens — one place for colours, type, radius, shadows.
+   Legacy variable names (--color-bg, --color-text…) are kept and mapped to
+   the new palette so older styles keep working.
+   ========================================================================== */
 :root {
-  --font-family: 'Manrope', sans-serif;
+  /* Type */
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
 
-  --gradient-text: linear-gradient(89.97deg, #AE67FA 1.84%, #F49867 102.67%);
-  --gradient-bar: linear-gradient(103.22deg, #AE67FA -13.86%, #F49867 99.55%);
-  
-  --color-bg: #040C18;
-  --color-footer : #031B34;
-  --color-blog: #042c54;
-  --color-text: #81AFDD;
-  --color-subtext: #f07458;
+  /* Surfaces */
+  --bg: #070b14;
+  --bg-elevated: #0a1120;
+  --surface: #0f1729;
+  --surface-2: #141e33;
+  --border: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+
+  /* Text */
+  --text: #e6ebf5;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+
+  /* Brand */
+  --primary: #22d3ee;           /* cyan — matches the teal logo */
+  --primary-strong: #06b6d4;
+  --accent: #818cf8;            /* indigo */
+  --primary-soft: rgba(34, 211, 238, 0.12);
+  --accent-soft: rgba(129, 140, 248, 0.14);
+  --gradient-brand: linear-gradient(135deg, #22d3ee 0%, #818cf8 100%);
+
+  /* Status */
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.14);
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 0 1px rgba(34, 211, 238, 0.25), 0 12px 40px -12px rgba(34, 211, 238, 0.35);
+
+  /* Layout */
+  --container: 1200px;
+  --nav-height: 68px;
+
+  /* Legacy aliases (used by older component styles) */
+  --font-family: var(--font-body);
+  --gradient-text: var(--gradient-brand);
+  --gradient-bar: var(--gradient-brand);
+  --color-bg: var(--bg);
+  --color-footer: var(--bg-elevated);
+  --color-blog: var(--surface-2);
+  --color-text: var(--text-muted);
+  --color-subtext: var(--primary);
 }

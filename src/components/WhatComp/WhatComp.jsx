@@ -1,27 +1,29 @@
 import React from "react";
-import "./WhatComp.css"
+import "./WhatComp.css";
 import { Feature } from "../../components";
 import { WhatfeatureData } from "../../data/FeaturesData";
 
 const WhatComp = () => {
   return (
-    <div className="signlang__whatsignlang section__margin" id="whatsignlang">
-      <div className="signlang__whatsignlang-feature">
-        <Feature
-          title="What is Sign Language"
-          text="Sign Language is a visual language using hand gestures, facial expressions, and body movements to communicate. It is recognized as an official language in many countries and is primarily used by people who are deaf or hard of hearing."
-        />
-      </div>
+    <section className="signlang__whatsignlang section" id="whatsignlang">
+      <div className="container signlang__whatsignlang-grid">
+        <div className="signlang__whatsignlang-intro">
+          <span className="eyebrow">What is sign language?</span>
+          <h2>A visual language for millions of people.</h2>
+          <p>
+            Sign language uses hand shapes, facial expressions and body movement to communicate. It
+            is an official language in many countries and is used every day by people who are deaf
+            or hard of hearing — and by everyone who wants to talk with them.
+          </p>
+        </div>
 
-      <div className="signlang__whatsignlang-container">
-        {
-          WhatfeatureData.map((data,i)=>(
-            <Feature title={data.title} text={data.text} key={i*201}/>
-          ))
-        }
-        
+        <div className="signlang__whatsignlang-steps">
+          {WhatfeatureData.map((data, i) => (
+            <Feature title={data.title} text={data.text} step={i + 1} key={data.title} />
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 

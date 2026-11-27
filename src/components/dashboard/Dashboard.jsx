@@ -61,49 +61,56 @@ const Dashboard = () => {
     .slice(0, 5);
 
   return (
-    <div className="signlang_dashboard-container">
+    <div className="signlang_dashboard-container container">
+      <header className="signlang_page-head">
+        <span className="eyebrow">Dashboard</span>
+        <h1>Your learning progress</h1>
+        <p>Practice time, your most-used signs and the community leaderboard.</p>
+      </header>
+
       {!(loading || authLoader) ? (
         signDataList.length > 0 ? (
-          <>
-            <div className="signlang_header-data">
+          <div className="signlang_dashboard-grid">
+            <section className="signlang_dash-card signlang_dash-card--chart">
               <ChartComp signDataList={signDataList} />
+            </section>
 
-              <div className="signlang_leader-board">
-                <h2 className="gradient__text title">Our Top Users</h2>
-                <div className="signlang_toprank-box">
-                  {topUsers.map((user, index) => (
-                    <div className="signlang_tank-row" key={index * 786}>
-                      <h2 className="gradient__text">{user.rank}</h2>
-                      <h3>{user.username}</h3>
+            <section className="signlang_dash-card signlang_leader-board">
+              <h2>Our Top Users</h2>
+              <ol className="signlang_toprank-box">
+                {topUsers.map((user, index) => (
+                  <li className="signlang_tank-row" key={index * 786}>
+                    <span className="signlang_rank">{user.rank}</span>
+                    <h3>{user.username}</h3>
+                    {user.rank <= 3 && (
                       <img
                         src={
                           user.rank === 1
                             ? GoldTrophy
                             : user.rank === 2
                             ? SilverTrophy
-                            : user.rank === 3
-                            ? BronzeTrophy
-                            : ""
+                            : BronzeTrophy
                         }
-                        alt="trophy"
+                        alt={`Rank ${user.rank} trophy`}
                       />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
 
-            <div className="signlang_dashboard-midsection">
-              <div className="signlang_sign-table">
-                <h2 className="gradient__text">Your Most Practiced Signs</h2>
+            <section className="signlang_dash-card signlang_sign-table">
+              <h2>Your Most Practiced Signs</h2>
 
-                <table>
+              <table>
+                <thead>
                   <tr>
-                    <th className="table-heading">Sr.No</th>
-                    <th className="table-heading">Signs</th>
+                    <th className="table-heading">#</th>
+                    <th className="table-heading">Sign</th>
                     <th className="table-heading">Frequency</th>
                   </tr>
-
+                </thead>
+                <tbody>
                   {TopFiveSignsObject.map((data, i) => (
                     <tr key={i * 111} className="sign-row">
                       <td>{i + 1}</td>
@@ -111,23 +118,20 @@ const Dashboard = () => {
                       <td>{data.count} times</td>
                     </tr>
                   ))}
-                </table>
-              </div>
+                </tbody>
+              </table>
+            </section>
 
-              <div className="signlang_quotes-box">
-                <h2 className="gradient__text">Quote of the Day</h2>
-                <div>
-                  <blockquote>{quote.quote}</blockquote>
-                </div>
-              </div>
-            </div>
-          </>
+            <section className="signlang_dash-card signlang_quotes-box">
+              <h2>Quote of the Day</h2>
+              <blockquote>{quote.quote}</blockquote>
+            </section>
+          </div>
         ) : (
-          <div className="signlang__nodata-cont">
-            <img src={NoData} alt="no-data" />
-            <h3 className="gradient__text">
-              No Data to Display please go back to Detect to Mark Your Learning
-            </h3>
+          <div className="signlang__nodata-cont signlang_dash-card">
+            <img src={NoData} alt="" />
+            <h3>No data to display yet</h3>
+            <p>Go to the Learn page and practice a few signs to see your progress here.</p>
           </div>
         )
       ) : (

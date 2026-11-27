@@ -1,17 +1,30 @@
 import React, { useEffect, useState } from "react";
 import "./Navbar.css";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import logo from "../../assests/logo2.png";
 import { RiMenu3Line, RiCloseLine } from "react-icons/ri";
 import { useDispatch, useSelector } from "react-redux";
-import { login, logout } from "../../redux/actions/authaction";
+import { exitGuest, login, logout } from "../../redux/actions/authaction";
+
+const linkClass = ({ isActive }) => `signlang_navlink${isActive ? " is-active" : ""}`;
+
+const NavLinks = ({ loggedIn, onNavigate }) => (
+  <>
+    <NavLink to="/" end className={linkClass} onClick={onNavigate}>Home</NavLink>
+    <NavLink to="/detect" className={linkClass} onClick={onNavigate}>Learn</NavLink>
+    <NavLink to="/assistant" className={linkClass} onClick={onNavigate}>Assistant</NavLink>
+    {loggedIn && (
+      <NavLink to="/dashboard" className={linkClass} onClick={onNavigate}>Dashboard</NavLink>
+    )}
+  </>
+);
 
 const Navbar = ({ notifyMsg }) => {
   const [toggle, setToggle] = useState(false);
 
   const user = useSelector((state) => state.auth?.user);
 
-  const { accessToken, error, loading } = useSelector((state) => state.auth);
+  const { accessToken, error, loading, isGuest } = useSelector((state) => state.auth);
 
   const dispatch = useDispatch();
 
@@ -39,97 +52,68 @@ const Navbar = ({ notifyMsg }) => {
     notifyMsg("success", "Logged Out Successfully !");
   };
 
+  const authArea = accessToken ? (
+    <>
+      {user?.photoURL && <img className="signlang_avatar" src={user.photoURL} alt="user-icon" />}
+      <button type="button" className="btn btn--sm" onClick={handleLogout}>
+        Logout
+      </button>
+    </>
+  ) : (
+    <>
+      {isGuest && (
+        <button
+          type="button"
+          className="signlang_guest-pill"
+          onClick={() => dispatch(exitGuest())}
+          title="Exit guest mode"
+        >
+          Guest ✕
+        </button>
+      )}
+      <button type="button" className="btn btn--primary btn--sm" onClick={handleLogin} disabled={loading}>
+        {loading ? "Logging in..." : "Login"}
+      </button>
+    </>
+  );
+
   return (
-    <div className="signlang_navbar  gradient__bg">
-      <div className="singlang_navlinks">
-        <div className="signlang_navlinks_logo">
-          <a href="/">
-            <img className="logo" src={logo} alt="logo" />
-          </a>
-        </div>
+    <header className="signlang_navbar">
+      <nav className="signlang_navbar-inner container" aria-label="Main">
+        <Link to="/" className="signlang_brand" aria-label="SignAssist — home">
+          <img className="logo" src={logo} alt="" />
+          <span className="signlang_brand-text">
+            <span>Sign<span className="gradient__text">Assist</span></span>
+            <small>Sign language assistant</small>
+          </span>
+        </Link>
 
         <div className="signlang_navlinks_container">
-          <p>
-            <Link to="/">Home</Link>
-          </p>
-
-          <p>
-            <Link to="/detect">Detect</Link>
-          </p>
-
-          {/* <p>
-            <Link to="/guide">Guide</Link>
-          </p> */}
-
-          {accessToken && (
-            <p>
-              <Link to="/dashboard">Dashboard</Link>
-            </p>
-          )}
+          <NavLinks loggedIn={Boolean(accessToken)} />
         </div>
 
-        <div className="signlang_auth-data">
-          {accessToken ? (
-            <>
-              <img src={user?.photoURL} alt="user-icon" />
-              <button type="button" onClick={handleLogout}>
-                Logout
-              </button>
-            </>
-          ) : (
-            <button type="button" onClick={handleLogin} disabled={loading}>
-              {loading ? "Logging in..." : "Login"}
-            </button>
-          )}
-        </div>
-      </div>
+        <div className="signlang_auth-data">{authArea}</div>
 
-      <div className="signlang__navbar-menu">
-        {toggle ? (
-          <RiCloseLine
-            color="#fff"
-            size={27}
-            onClick={() => setToggle(false)}
-          />
-        ) : (
-          <RiMenu3Line color="#fff" size={27} onClick={() => setToggle(true)} />
-        )}
-        {toggle && (
-          <div className="signlang__navbar-menu_container scale-up-center">
-            <div className="signlang__navbar-menu_container-links">
-              <p>
-                <Link to="/">Home</Link>
-              </p>
+        <button
+          type="button"
+          className="signlang__navbar-toggle"
+          onClick={() => setToggle((t) => !t)}
+          aria-label={toggle ? "Close menu" : "Open menu"}
+          aria-expanded={toggle}
+        >
+          {toggle ? <RiCloseLine size={24} /> : <RiMenu3Line size={24} />}
+        </button>
+      </nav>
 
-              <p>
-                <Link to="/detect">Detect</Link>
-              </p>
-
-              {accessToken && (
-                <p>
-                  <Link to="/dashboard">Dashboard</Link>
-                </p>
-              )}
-            </div>
-
-            <div className="signlang__navbar-menu_container-links-authdata">
-              {accessToken ? (
-                <>
-                  <img src={user?.photoURL} alt="user-icon" />
-                  <button type="button" onClick={handleLogout}>
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <button type="button" onClick={handleLogin} disabled={loading}>
-                  {loading ? "Logging in..." : "Login"}
-                </button>
-              )}
-            </div>
+      {toggle && (
+        <div className="signlang__navbar-menu_container scale-up-center">
+          <div className="signlang__navbar-menu_container-links">
+            <NavLinks loggedIn={Boolean(accessToken)} onNavigate={() => setToggle(false)} />
           </div>
-        )}
-      </div>
-    </div>
+          <div className="signlang__navbar-menu_container-links-authdata">{authArea}</div>
+        </div>
+      )}
+    </header>
   );
 };
 

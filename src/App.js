@@ -7,6 +7,7 @@ import {
   Detect,
   NotFound,
   Dashboard,
+  Assistant,
 } from "./components";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -25,7 +26,7 @@ const Layout = ({ children }) => {
   return (
     <>
       <Navbar notifyMsg={notifyMsg} />
-      {children}
+      <main className="page">{children}</main>
       <Footer />
     </>
   );
@@ -52,6 +53,16 @@ function App() {
           element={
             <Layout notifyMsg={notifyMsg}>
               <Detect />
+            </Layout>
+          }
+        />
+
+        <Route
+          exact
+          path="/assistant"
+          element={
+            <Layout notifyMsg={notifyMsg}>
+              <Assistant notifyMsg={notifyMsg} />
             </Layout>
           }
         />

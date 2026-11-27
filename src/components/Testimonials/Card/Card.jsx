@@ -1,30 +1,21 @@
 import React from "react";
 import "./Card.css";
-import LeftQuote from "../../../assests/left_quote.png";
+import { RiDoubleQuotesL } from "react-icons/ri";
 import UserIcon from "../../../assests/user-icon.png";
 
 const Card = ({ title, text, tag }) => {
   return (
-    <div className="card">
-      <div className="card-header">
-        <div className="card-img">
-          <img src={UserIcon} alt="user-img" />
-        </div>
-
+    <figure className="card">
+      <RiDoubleQuotesL className="card-icon" aria-hidden="true" />
+      <blockquote className="card-text">{text}</blockquote>
+      <figcaption className="card-header">
+        <img className="card-img" src={UserIcon} alt="" />
         <div className="card-data">
-          <h2>{title}</h2>
-          <p>{tag}</p>
+          <strong>{title}</strong>
+          <span>{tag}</span>
         </div>
-
-        <div className="card-icon">
-          <img src={LeftQuote} alt="left_quote" />
-        </div>
-      </div>
-
-      <div className="card-text">
-        <p>{text}</p>
-      </div>
-    </div>
+      </figcaption>
+    </figure>
   );
 };
 

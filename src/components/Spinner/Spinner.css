@@ -1,5 +1,7 @@
-.signlang__loader{
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.signlang__loader {
+  min-height: 50vh;
+  display: grid;
+  place-items: center;
 }
+
+.signlang__loader img { width: 72px; height: 72px; }

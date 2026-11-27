@@ -1,22 +1,44 @@
-import React from 'react'
-import "./Working.css"
+import React from "react";
+import "./Working.css";
 import WorkingImg from "../../assests/Working.png";
+
+const STEPS = [
+  { title: "Camera", text: "Your webcam streams video — it never leaves your device." },
+  { title: "Hand tracking", text: "MediaPipe finds 21 points on your hand in every frame." },
+  { title: "Recognition", text: "The trained model names the sign: a letter or a word." },
+  { title: "Assistant", text: "Signs become a sentence that you can speak, search or chat with." },
+];
 
 const Working = () => {
   return (
-    <div className='signlang_working section__padding'>
+    <section className="signlang_working section" id="how-it-works">
+      <div className="container signlang_working-grid">
         <div className="signlang_working-img">
-          <img src={WorkingImg} alt="working" />
+          <img src={WorkingImg} alt="Person using sign language recognition" />
         </div>
 
         <div className="signlang_working-content">
-          <h1 className="gradient__text">Get to know, How it Works !</h1>
-          <p>
-            To use the sign language recognition system, you simply need to get your hand detected and make a sign. Once you make a sign, refer to the guide for the corresponding words. The system will then scan your hand and use its built-in model to predict the sign you have made. Finally, the predicted class will be displayed, allowing you to communicate effectively through sign language. With this system, you can bridge the communication gap between sign language users and non-sign language users, making it easier for everyone to connect and interact.
+          <span className="eyebrow">How it works</span>
+          <h2>From a hand sign to a conversation.</h2>
+          <p className="text-muted">
+            Show a sign to your camera and the app does the rest — instantly, and right in your browser.
           </p>
-        </div>
-    </div>
-  )
-}
 
-export default Working
+          <ol className="signlang_working-steps">
+            {STEPS.map((step, i) => (
+              <li key={step.title}>
+                <span className="signlang_working-num">{i + 1}</span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Working;

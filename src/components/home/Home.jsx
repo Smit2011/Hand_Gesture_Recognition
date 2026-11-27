@@ -1,17 +1,17 @@
-import React from 'react'
-import {Header,WhatComp, Features, CTA, Working, Testimonials} from '.././index';
+import React from "react";
+import { Header, WhatComp, Features, CTA, Working, Testimonials } from "../index";
 
 const Home = () => {
-    return (
-        <>
-            <Header/>
-            <WhatComp/>
-            <Features/>
-            <Working/>
-            <CTA/>
-            <Testimonials/>
-        </>
-    )
-}
+  return (
+    <>
+      <Header />
+      <Features />
+      <WhatComp />
+      <Working />
+      <Testimonials />
+      <CTA />
+    </>
+  );
+};
 
-export default Home
+export default Home;
