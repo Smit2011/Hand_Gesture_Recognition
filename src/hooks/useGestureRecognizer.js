@@ -28,7 +28,7 @@ export function useGestureRecognizer({ webcamRef, canvasRef, running, onFrame })
           numHands: 1,
           runningMode: "VIDEO",
         });
-        if (cancelled) return instance.close();
+        if (cancelled) return instance.close?.();
         setRecognizer(instance);
         setStatus("ready");
       } catch {
@@ -40,7 +40,7 @@ export function useGestureRecognizer({ webcamRef, canvasRef, running, onFrame })
     };
   }, []);
 
-  useEffect(() => () => recognizer?.close(), [recognizer]);
+  useEffect(() => () => recognizer?.close?.(), [recognizer]);
 
   useEffect(() => {
     if (!running || !recognizer) return undefined;
